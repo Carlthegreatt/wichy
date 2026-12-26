@@ -23,8 +23,29 @@ run)
   mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts" || exit 1
   for folder in "$here"/widgets/*/; do mkdir -p "$WICHY_STORE/$(basename "$folder")" || exit 1; done
   assemble "$run" || exit 1
+  # An app entry, since a plugin can't add to the Omarchy menu itself. Made once, so one that the user removes stays gone.
+  # Service.qml takes both files away with the plugin.
+  apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications state=${XDG_STATE_HOME:-$HOME/.local/state}/wichy
+  if [[ ! -e $state/app-entry-made ]]; then
+    mkdir -p "$apps" "$state" && cat >"$apps/io.github.carlthegreatt.wichy.desktop" <<END && touch "$state/app-entry-made"
+[Desktop Entry]
+Type=Application
+Name=Wichy
+GenericName=Widgets
+Comment=Add, move and set up the widgets on your wallpaper
+Keywords=widget;wallpaper;desktop;
+Icon=$here/icon.svg
+Exec="$here/wichy" open
+END
+  fi
   # pdeathsig: a crashed shell must not leave this behind, or the next one would show every widget twice.
   exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color
+  ;;
+open)
+  # From the app entry. The editor is no window, so Omarchy would show "Launching" over it from 2 to 15 seconds after the click.
+  "$here/wichy" edit
+  sleep 2.2
+  omarchy-shell shell hide omarchy.osd
   ;;
 edit | reload)
   exec quickshell ipc -p "$run" call wichy "$1"

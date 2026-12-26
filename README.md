@@ -20,7 +20,8 @@ you arrange them with the mouse. They follow your theme.
    to add one.
 4. Press Esc. Everything is saved as you go.
 
-No widget to right-click? This opens the editor too:
+No widget to right-click? Press Super+Space, type **widgets** and pick
+**Wichy**. This command opens the editor too:
 
 ```sh
 omarchy-shell io.github.carlthegreatt.wichy edit
@@ -68,19 +69,12 @@ to separate it.
 
 If a widget's program is missing, the widget shows the command that installs it.
 
-## Open the editor with a key or from the menu
+## Open the editor with a key
 
-A key, in `~/.config/hypr/bindings.lua`:
+Add this to `~/.config/hypr/bindings.lua`:
 
 ```lua
 o.bind("SUPER + ALT + W", "Edit widgets", "omarchy-shell io.github.carlthegreatt.wichy edit")
-```
-
-A menu entry under Appearance, inside the braces of
-`~/.config/omarchy/extensions/omarchy-menu.jsonc`:
-
-```jsonc
-"appearance.wichy": {"icon":"󰕮","label":"Widgets","action":"omarchy-shell io.github.carlthegreatt.wichy edit"},
 ```
 
 ## Make your own widget
@@ -103,8 +97,8 @@ you add it, whoever made it.
 
 ## If something looks wrong
 
-- **No widgets.** Try an empty workspace, then open the editor with the command
-  above and check rows 7 and 8. While the editor is open, every widget shows.
+- **No widgets.** Try an empty workspace, then open the editor from the menu
+  and check rows 7 and 8. While the editor is open, every widget shows.
 - **"layout.json is broken".** Fix `~/.config/omarchy/wichy/layout.json`, or
   delete it to start again with the clock and the todo list.
 - **"Can't read …" in the todo list.** The task file is damaged. Wichy leaves it
@@ -127,6 +121,7 @@ you add it, whoever made it.
 | `~/.config/omarchy/wichy/layout.json`   | Where the widgets are and when they show  |
 | `~/.config/omarchy/wichy/<widget>/`     | A widget's settings, and your own widgets |
 | `~/.local/state/wichy/`                 | Your tasks, and the last song played      |
+| `~/.local/share/applications/io.github.carlthegreatt.wichy.desktop` | The Wichy entry in the menu |
 
 To keep tasks in another file, put `{ "file": "~/path/to/tasks.json" }` in
 `~/.config/omarchy/wichy/todo/settings.json`.
@@ -138,7 +133,8 @@ omarchy plugin update io.github.carlthegreatt.wichy
 omarchy plugin remove io.github.carlthegreatt.wichy
 ```
 
-Removing Wichy keeps your layout, widgets and tasks.
+Removing Wichy takes its menu entry away and keeps your layout, widgets and
+tasks.
 
 ## Development
 
