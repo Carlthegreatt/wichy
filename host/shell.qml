@@ -127,6 +127,12 @@ ShellRoot {
     }
   }
 
+  // Unplugging the monitor the editor is on closes the editor, or the widgets would stay in edit mode without one.
+  Connections {
+    target: Quickshell
+    function onScreensChanged() { if (!Quickshell.screens.includes(root.editScreen)) root.editing = false }
+  }
+
   IpcHandler {
     target: "wichy"
     function edit(): void {
