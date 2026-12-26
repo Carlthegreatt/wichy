@@ -6,7 +6,7 @@ import qs.Commons
 // Draws one widget in a corner for a moment and saves a picture of it. Used by `wichy preview`.
 PanelWindow {
   anchors { bottom: true; left: true }
-  implicitWidth: Style.space(300)
+  implicitWidth: Number(Quickshell.env("WIDGET_WIDTH")) || Style.space(300)
   implicitHeight: Math.max(1, slot.implicitHeight)
   exclusiveZone: 0
   color: "transparent"

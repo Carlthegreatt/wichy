@@ -2,7 +2,7 @@
 # Usage: wichy edit                             open or close the widget editor
 #        wichy reload                           load changed widget files
 #        wichy list                             installed widgets, as JSON
-#        wichy preview <widget-folder> [png]    screenshot a widget and print its errors
+#        wichy preview <folder> [png] [width]   screenshot a widget and print its errors
 #        wichy run                              start the host (the plugin does this)
 
 here=$(dirname "$(realpath "$0")")
@@ -80,7 +80,7 @@ preview)
   assemble "$work" && mv "$work/preview.qml" "$work/shell.qml"
   card=$(jq '.card != false' "$folder/widget.json" 2>/dev/null || echo true)
   rm -f "$out"
-  WIDGET_FOLDER=$folder WIDGET_CARD=$card WIDGET_OUT=$out timeout 15 quickshell -p "$work" --no-color 2>&1 |
+  WIDGET_FOLDER=$folder WIDGET_CARD=$card WIDGET_OUT=$out WIDGET_WIDTH=${4:-} timeout 15 quickshell -p "$work" --no-color 2>&1 |
     grep -E 'WARN|ERROR' | grep -vE 'host portal|qmlscanner'
   if [[ ! -f $out ]]; then
     echo "no screenshot: the widget did not load or draw" >&2
