@@ -117,10 +117,11 @@ ShellRoot {
   }
 
   // Quickshell credits every workspace switch to the focused monitor and misses some, so ask Hyprland (as Omarchy's bar does).
+  // Layers: the bar changes the room there is when it moves or hides.
   Connections {
     target: Hyprland
     function onRawEvent(event) {
-      if (!["workspacev2", "moveworkspacev2", "changeworkspaceid"].includes(event.name)) return
+      if (!["workspacev2", "moveworkspacev2", "changeworkspaceid", "openlayer", "closelayer"].includes(event.name)) return
       Hyprland.refreshMonitors()
       Hyprland.refreshWorkspaces()
     }

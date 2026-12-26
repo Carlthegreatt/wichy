@@ -22,8 +22,9 @@ test("pipes.sh 1.3 and its git version", () => {
 
 test("the real pipes.sh, without a UTF-8 locale of its own", { skip: spawnSync("which", ["pipes.sh"]).status !== 0 }, () => {
   const environment = /environment: \((\{ TERM.*\})\)/.exec(qml)[1]
-  const run = spawnSync("script", ["-qefc", "stty rows 11 cols 31; exec timeout --foreground 1 pipes.sh -f 20 -R", "/dev/null"],
-    { env: { ...process.env, LANG: "C", ...new Function(`return ${environment}`)() }, input: "", encoding: "utf8" })
+  // sleep holds stdin open, as the widget does: pipes.sh quits at the end of input.
+  const run = spawnSync("bash", ["-c", 'sleep 2 | script -qefc "stty rows 11 cols 31; exec timeout --foreground 1 pipes.sh -f 20 -R" /dev/null'],
+    { env: { ...process.env, LANG: "C", ...new Function(`return ${environment}`)() }, encoding: "utf8" })
   const { canvas, read } = parser()
   read(run.stdout.split("\x1bc")[0]) // quitting resets the terminal
   const cells = Object.values(canvas.cells)
