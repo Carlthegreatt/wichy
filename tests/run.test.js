@@ -10,6 +10,7 @@ test("the app entry is made once, and stays gone when removed", () => {
       { env: { PATH: home + ":" + process.env.PATH, HOME: home, XDG_RUNTIME_DIR: home } })
     const entry = path.join(home, ".local/share/applications/io.github.carlthegreatt.wichy.desktop")
     run()
+    assert.match(fs.readFileSync(entry, "utf8"), /^Name=Widgets$/m) // what people search for
     const [, icon, program] = /^Icon=(.*)\nExec="(.*)" open$/m.exec(fs.readFileSync(entry, "utf8"))
     fs.accessSync(icon)
     fs.accessSync(program, fs.constants.X_OK)

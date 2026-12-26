@@ -20,8 +20,8 @@ you arrange them with the mouse. They follow your theme.
    to add one.
 4. Press Esc. Everything is saved as you go.
 
-No widget to right-click? Press Super+Space, type **widgets** and pick
-**Wichy**. This command opens the editor too:
+No widget to right-click? Press Super+Space, type **widgets** and
+press Enter. This command opens the editor too:
 
 ```sh
 omarchy-shell io.github.carlthegreatt.wichy edit
@@ -121,7 +121,7 @@ you add it, whoever made it.
 | `~/.config/omarchy/wichy/layout.json`   | Where the widgets are and when they show  |
 | `~/.config/omarchy/wichy/<widget>/`     | A widget's settings, and your own widgets |
 | `~/.local/state/wichy/`                 | Your tasks, and the last song played      |
-| `~/.local/share/applications/io.github.carlthegreatt.wichy.desktop` | The Wichy entry in the menu |
+| `~/.local/share/applications/io.github.carlthegreatt.wichy.desktop` | The Widgets entry in the menu |
 
 To keep tasks in another file, put `{ "file": "~/path/to/tasks.json" }` in
 `~/.config/omarchy/wichy/todo/settings.json`.

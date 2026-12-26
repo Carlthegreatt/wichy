@@ -30,8 +30,8 @@ run)
     mkdir -p "$apps" "$state" && cat >"$apps/io.github.carlthegreatt.wichy.desktop" <<END && touch "$state/app-entry-made"
 [Desktop Entry]
 Type=Application
-Name=Wichy
-GenericName=Widgets
+Name=Widgets
+GenericName=Wichy
 Comment=Add, move and set up the widgets on your wallpaper
 Keywords=widget;wallpaper;desktop;
 Icon=$here/icon.svg
