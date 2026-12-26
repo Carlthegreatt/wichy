@@ -3,14 +3,14 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Commons
 
-// Draws one widget in a corner for a moment and saves a picture of it. Used by `widgets preview`.
+// Draws one widget in a corner for a moment and saves a picture of it. Used by `wichy preview`.
 PanelWindow {
   anchors { bottom: true; left: true }
   implicitWidth: Style.space(300)
   implicitHeight: Math.max(1, slot.implicitHeight)
   exclusiveZone: 0
   color: "transparent"
-  WlrLayershell.namespace: "carl-widgets-preview"
+  WlrLayershell.namespace: "wichy-preview"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
@@ -18,8 +18,7 @@ PanelWindow {
     id: slot
     width: parent.width
     height: implicitHeight
-    folder: Quickshell.env("WIDGET_FOLDER")
-    card: Quickshell.env("WIDGET_CARD") !== "false"
+    info: ({ folder: Quickshell.env("WIDGET_FOLDER"), card: Quickshell.env("WIDGET_CARD") !== "false" })
   }
 
   Timer {

@@ -10,7 +10,7 @@ import "Layout.js" as Layout
 ShellRoot {
   id: root
 
-  readonly property string store: Quickshell.env("HOME") + "/.config/omarchy/widgets"
+  readonly property string store: Quickshell.env("WICHY_STORE")
   readonly property real column: Style.space(300)
   readonly property real gap: Style.space(12)
   readonly property real margin: Style.space(24)
@@ -18,7 +18,7 @@ ShellRoot {
   property var stacks: []
   property var rules: ({ hiddenOn: [], hideIn: [], fixedHeights: {} }) // see Layout.parseRules
   property bool unreadable: false // layout.json is broken: leave it alone rather than overwrite it
-  property var installed: [] // [{ id, name, description, card, settings }]
+  property var installed: [] // [{ id, folder, name, description, card, settings, missing }], see `wichy list`
   property var heights: ({}) // by widget id
   property bool editing: false
   property var layouts: ({}) // by workspace id, one of Layout.LAYOUTS
@@ -46,6 +46,11 @@ ShellRoot {
     atomicWrites: true
     printErrors: false
     onFileChanged: reload()
+    onLoadFailed: error => {
+      // Only a missing file means a first run: anything else must not be overwritten.
+      root.unreadable = error !== FileViewError.FileNotFound
+      if (!root.unreadable) root.stacks = Layout.parse(JSON.stringify({ stacks: [{ edge: "right", x: root.margin, y: root.margin, widgets: ["flip-clock", "todo"] }] }))
+    }
     onLoaded: {
       var stacks = Layout.parse(text())
       root.unreadable = stacks === null
@@ -59,14 +64,12 @@ ShellRoot {
   Process {
     id: lister
     running: true
-    command: [Quickshell.env("WIDGETS"), "list"]
+    command: [Quickshell.env("WICHY"), "list"]
     stdout: StdioCollector {
       onStreamFinished: {
         // An unchanged list must not rebuild the widgets.
-        if (text !== JSON.stringify(root.installed)) {
-          var next = JSON.parse(text || "[]")
-          if (JSON.stringify(next) !== JSON.stringify(root.installed)) root.installed = next
-        }
+        var next = JSON.parse(text || "[]")
+        if (JSON.stringify(next) !== JSON.stringify(root.installed)) root.installed = next
       }
     }
   }
@@ -109,7 +112,7 @@ ShellRoot {
   }
 
   IpcHandler {
-    target: "widgets"
+    target: "wichy"
     function edit(): void {
       root.editing = !root.editing
       if (root.editing) lister.running = true
@@ -160,7 +163,7 @@ ShellRoot {
           exclusiveZone: 0
           color: "transparent"
 
-          WlrLayershell.namespace: "carl-widgets"
+          WlrLayershell.namespace: "wichy"
           WlrLayershell.layer: WlrLayer.Bottom
           // Exclusive takes the keyboard, OnDemand then lets a click elsewhere have it back.
           WlrLayershell.keyboardFocus: !typing ? WlrKeyboardFocus.None
@@ -178,8 +181,7 @@ ShellRoot {
                 required property string modelData
                 width: content.width
                 height: implicitHeight
-                folder: root.store + "/" + modelData
-                card: root.info(modelData)?.card !== false
+                info: root.info(modelData) ?? {}
                 fixedHeight: root.rules.fixedHeights[modelData] ?? 0
                 onHeightChanged: root.setHeight(modelData, height)
                 onWantsKeyboardChanged: window.typing += wantsKeyboard ? 1 : -1
@@ -189,7 +191,7 @@ ShellRoot {
 
           TapHandler {
             acceptedButtons: Qt.RightButton
-            onTapped: Quickshell.execDetached([Quickshell.env("WIDGETS"), "edit"])
+            onTapped: Quickshell.execDetached([Quickshell.env("WICHY"), "edit"])
           }
         }
       }

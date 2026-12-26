@@ -6,11 +6,12 @@ import qs.Commons as Commons
 Item {
   id: slot
 
-  required property string folder
-  property bool card: true
+  required property var info // from `wichy list`: folder, card and missing are used here
+  readonly property bool card: info.card !== false
+  readonly property var missing: info.missing ?? []
   property real fixedHeight: 0 // set by the user, 0 lets the widget pick
   readonly property bool wantsKeyboard: loader.item !== null && loader.item.wantsKeyboard === true
-  readonly property bool failed: loader.status === Loader.Error
+  readonly property bool failed: loader.status === Loader.Error || missing.length > 0
   readonly property real padding: card || failed ? Style.space(12) : 0
 
   property bool fills: false // whether the widget declares fixedHeight, so can fill a height it did not pick
@@ -37,7 +38,7 @@ Item {
     x: slot.padding
     y: slot.padding
     width: slot.width - 2 * slot.padding
-    source: Util.fileUrl(slot.folder + "/Widget.qml")
+    source: slot.missing.length ? "" : Util.fileUrl(slot.info.folder + "/Widget.qml")
     onLoaded: slot.fills = "fixedHeight" in item
   }
 
@@ -47,10 +48,11 @@ Item {
     y: slot.padding
     width: loader.width
     visible: slot.failed
-    text: slot.folder.split("/").pop() + " did not load. Run: widgets preview"
+    text: !slot.missing.length ? slot.info.folder.split("/").pop() + " did not load. Run: wichy preview"
+      : slot.info.name + " needs " + slot.missing.map(need => need.program).join(", ") + ". Install it, then right-click here:\n" + slot.missing.map(need => need.install).join("\n")
     textFormat: Text.PlainText
     wrapMode: Text.Wrap
-    color: Commons.Color.urgent
+    color: slot.missing.length ? Commons.Color.popups.text : Commons.Color.urgent
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
   }

@@ -26,9 +26,9 @@ PanelWindow {
   function create() {
     var idea = ideaField.text.trim()
     if (!idea) return
-    var guide = Quickshell.env("WIDGETS").replace(/widgets$/, "AUTHORING.md")
+    var guide = Quickshell.env("WICHY").replace(/wichy$/, "AUTHORING.md")
     Quickshell.execDetached(["omarchy", "agent", "prompt",
-      "Make me a wallpaper widget for my Omarchy desktop: " + idea + "\n\nRead " + guide + " first and follow it."])
+      "Make me a Wichy widget for my Omarchy wallpaper: " + idea + "\n\nRead " + guide + " first and follow it."])
     host.editing = false
   }
 
@@ -36,7 +36,7 @@ PanelWindow {
   anchors { top: true; bottom: true; left: true; right: true }
   exclusiveZone: 0
   color: Util.alpha("#000000", 0.35)
-  WlrLayershell.namespace: "carl-widgets-editor"
+  WlrLayershell.namespace: "wichy-editor"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -250,7 +250,7 @@ PanelWindow {
 
         Loader {
           width: parent.width
-          source: settingsCard.place ? Util.fileUrl(editor.host.store + "/" + editor.settingsFor + "/Settings.qml") : ""
+          source: settingsCard.place ? Util.fileUrl(editor.host.info(editor.settingsFor).folder + "/Settings.qml") : ""
         }
       }
     }

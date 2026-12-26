@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "carl.widgets",
-  "name": "Wallpaper Widgets",
+  "id": "io.github.carlthegreatt.wichy",
+  "name": "Wichy",
   "version": "1.0.0",
-  "author": "carl",
+  "author": "Carlthegreatt",
   "license": "MIT",
-  "description": "Places widgets on the wallpaper: drag, stack, add and remove them, or have the default agent make one.",
+  "description": "Widgets on your wallpaper: drag, stack, line up and resize them, choose where they show, or have your default agent make a new one. Comes with a todo list, flip clock, Spotify player, pipes, Cava and tty-clock.",
   "kinds": ["service"],
-  "entryPoints": { "service": "Service.qml" }
+  "entryPoints": { "service": "Service.qml" },
+  "homepage": "https://github.com/Carlthegreatt/wichy"
 }

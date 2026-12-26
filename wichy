@@ -1,38 +1,48 @@
 #!/bin/bash
-# Usage: widgets edit                             open or close the widget editor
-#        widgets reload                           load changed widget files
-#        widgets list                             installed widgets, as JSON
-#        widgets preview <widget-folder> [png]    screenshot a widget and print its errors
-#        widgets run                              start the host (the plugin does this)
+# Usage: wichy edit                             open or close the widget editor
+#        wichy reload                           load changed widget files
+#        wichy list                             installed widgets, as JSON
+#        wichy preview <widget-folder> [png]    screenshot a widget and print its errors
+#        wichy run                              start the host (the plugin does this)
 
 here=$(dirname "$(realpath "$0")")
-store=$HOME/.config/omarchy/widgets
 shell=${OMARCHY_PATH:-/usr/share/omarchy}/shell
+export WICHY=$here/wichy
+export WICHY_STORE=${WICHY_STORE:-$HOME/.config/omarchy/wichy}
 
 # Omarchy's qs.Commons and qs.Ui are found next to the config, and plugins may not contain links.
 assemble() {
   mkdir -p "$1" && cp "$here"/host/* "$1" && ln -sfn "$shell/Commons" "$1/Commons" && ln -sfn "$shell/Ui" "$1/Ui"
 }
 
-run=${XDG_RUNTIME_DIR:?}/carl-widgets
+run=${XDG_RUNTIME_DIR:?}/wichy
 case ${1:-} in
 run)
-  mkdir -p "$store"
+  mkdir -p "$WICHY_STORE"
   assemble "$run" || exit 1
   # pdeathsig: a crashed shell must not leave this behind, or the next one would show every widget twice.
-  WIDGETS=$here/widgets exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color
+  exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color
   ;;
 edit | reload)
-  exec quickshell ipc -p "$run" call widgets "$1"
+  exec quickshell ipc -p "$run" call wichy "$1"
   ;;
 list)
-  for folder in "$store"/*/; do
-    settings=$([[ -f $folder/Settings.qml ]] && echo true || echo false)
-    id=$(basename "$folder")
+  # The user's own widgets come last, so one with the id of a bundled widget replaces it.
+  for folder in "$here"/widgets/*/ "$WICHY_STORE"/*/; do
+    folder=${folder%/} id=$(basename "$folder")
     [[ $id =~ ^[a-z0-9][a-z0-9-]*$ && -f $folder/Widget.qml ]] || continue
-    jq -c --arg id "$id" --argjson settings $settings '{id: $id, name: (.name // $id | tostring), description: (.description // "" | tostring), card: (.card != false), settings: $settings}' \
-      "$folder/widget.json" 2>/dev/null || jq -nc --arg id "$id" --argjson settings $settings '{id: $id, name: $id, description: "", card: true, settings: $settings}'
-  done | jq -s .
+    info=$(jq -ce 'objects' "$folder/widget.json" 2>/dev/null) || info={}
+    settings=false missing=()
+    [[ -f $folder/Settings.qml ]] && settings=true
+    while IFS= read -r program; do
+      [[ -z $program ]] || command -v -- "$program" >/dev/null || missing+=("$program")
+    done < <(jq -r '.needs | objects | keys[]' <<<"$info")
+    jq -c --arg id "$id" --arg folder "$folder" --argjson settings $settings '{
+      id: $id, folder: $folder, name: (.name // $id | tostring), description: (.description // "" | tostring),
+      card: (.card != false), settings: $settings,
+      missing: [$ARGS.positional[] as $program | { program: $program, install: (.needs[$program] | tostring) }]
+    }' --args "${missing[@]}" <<<"$info"
+  done | jq -cs 'map({ key: .id, value: . }) | from_entries | [.[]]'
   ;;
 preview)
   folder=$(realpath "${2:?which widget folder?}") out=$(realpath -m "${3:-widget.png}") work=$(mktemp -d)
