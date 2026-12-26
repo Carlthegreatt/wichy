@@ -1,0 +1,51 @@
+#!/bin/bash
+# Usage: widgets edit                             open or close the widget editor
+#        widgets reload                           load changed widget files
+#        widgets list                             installed widgets, as JSON
+#        widgets preview <widget-folder> [png]    screenshot a widget and print its errors
+#        widgets run                              start the host (the plugin does this)
+
+here=$(dirname "$(realpath "$0")")
+store=$HOME/.config/omarchy/widgets
+shell=${OMARCHY_PATH:-/usr/share/omarchy}/shell
+
+# Omarchy's qs.Commons and qs.Ui are found next to the config, and plugins may not contain links.
+assemble() {
+  mkdir -p "$1" && cp "$here"/host/* "$1" && ln -sfn "$shell/Commons" "$1/Commons" && ln -sfn "$shell/Ui" "$1/Ui"
+}
+
+run=${XDG_RUNTIME_DIR:?}/carl-widgets
+case ${1:-} in
+run)
+  mkdir -p "$store"
+  assemble "$run" || exit 1
+  # pdeathsig: a crashed shell must not leave this behind, or the next one would show every widget twice.
+  WIDGETS=$here/widgets exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color
+  ;;
+edit | reload)
+  exec quickshell ipc -p "$run" call widgets "$1"
+  ;;
+list)
+  for folder in "$store"/*/; do
+    settings=$([[ -f $folder/Settings.qml ]] && echo true || echo false)
+    id=$(basename "$folder")
+    [[ $id =~ ^[a-z0-9][a-z0-9-]*$ && -f $folder/Widget.qml ]] || continue
+    jq -c --arg id "$id" --argjson settings $settings '{id: $id, name: (.name // $id | tostring), description: (.description // "" | tostring), card: (.card != false), settings: $settings}' \
+      "$folder/widget.json" 2>/dev/null || jq -nc --arg id "$id" --argjson settings $settings '{id: $id, name: $id, description: "", card: true, settings: $settings}'
+  done | jq -s .
+  ;;
+preview)
+  folder=$(realpath "${2:?which widget folder?}") out=$(realpath -m "${3:-widget.png}") work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  assemble "$work" && mv "$work/preview.qml" "$work/shell.qml"
+  card=$(jq '.card != false' "$folder/widget.json" 2>/dev/null || echo true)
+  rm -f "$out"
+  WIDGET_FOLDER=$folder WIDGET_CARD=$card WIDGET_OUT=$out timeout 15 quickshell -p "$work" --no-color 2>&1 |
+    grep -E 'WARN|ERROR' | grep -vE 'host portal|qmlscanner'
+  [[ -f $out ]] && echo "saved $out" || { echo "no screenshot: the widget did not load or draw" >&2; exit 1; }
+  ;;
+*)
+  sed -n '2,6s/^# //p' "$0"
+  exit 2
+  ;;
+esac

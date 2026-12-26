@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "carl.widgets",
+  "name": "Wallpaper Widgets",
+  "version": "1.0.0",
+  "author": "carl",
+  "license": "MIT",
+  "description": "Places widgets on the wallpaper: drag, stack, add and remove them, or have the default agent make one.",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Service.qml" }
+}
