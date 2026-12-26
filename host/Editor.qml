@@ -187,6 +187,7 @@ PanelWindow {
           SceneDrag {
             id: resizer
             property var start: null
+            Component.onDestruction: if (active) editor.host.save(editor.host.stacks, editor.host.rules) // Esc during a drag
             onActiveChanged: {
               if (active) start = { stacks: editor.host.stacks, rules: editor.host.rules, place: frame.place }
               else editor.host.save(editor.host.stacks, editor.host.rules)

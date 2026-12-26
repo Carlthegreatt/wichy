@@ -120,3 +120,15 @@ test("the nearest line wins, and one off the screen is ignored", () => {
   const edge = [{ edge: "left", x: 22, y: 790, width: 0, widgets: ["todo"] }]
   assert.deepEqual([L.target(edge, heights, m, "note", 900, 790).y, L.target(edge, heights, m, "note", 900, 790).guideY], [740, null])
 })
+
+test("a layout from a larger screen still fits a smaller one", () => {
+  const low = [{ edge: "left", x: 1900, y: 1104, width: 0, widgets: ["todo", "clock"] }]
+  assert.deepEqual(L.place(low, heights, m).map(p => [p.x, p.y]), [[1261, 616], [1261, 699]]) // 699 + 141 = 840
+  const tall = [{ edge: "right", x: 22, y: 22, width: 0, widgets: ["a", "b"] }]
+  assert.deepEqual(L.place(tall, { a: 600, b: 600 }, m).map(p => p.y), [0, 611]) // too tall for the screen: from the top
+  assert.equal(low[0].y, 1104) // what was saved stays
+})
+test("a widget that is not there takes no room", () => {
+  const stack = [{ edge: "right", x: 22, y: 22, width: 0, widgets: ["gone", "todo", "clock"] }]
+  assert.deepEqual(L.place(stack, heights, m).map(p => p.y), [22, 22, 105])
+})

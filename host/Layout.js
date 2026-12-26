@@ -74,26 +74,30 @@ function widthOf(stack, m) {
   return stack && stack.width || m.column
 }
 
-function left(stack, m) {
-  return stack.edge === "right" ? m.width - stack.x - widthOf(stack, m) : stack.x
+function clamp(value, max) {
+  return Math.max(0, Math.min(value, Math.max(0, max)))
+}
+
+// Where a stack shows: as saved, but moved to fit a screen smaller than the one it was placed on.
+function fit(stack, height, m) {
+  return { x: clamp(stack.x, m.width - widthOf(stack, m)), y: clamp(stack.y, m.height - height) }
 }
 
 // Every widget's rectangle on the screen.
 function place(stacks, heights, m) {
   var out = []
   stacks.forEach((stack, s) => {
-    var y = stack.y
+    var width = widthOf(stack, m)
+    var tall = stack.widgets.map(id => heights[id] || 0).filter(height => height > 0) // QML's Column skips the others too
+    var spot = fit(stack, tall.reduce((sum, height) => sum + height + m.gap, -m.gap), m)
+    var y = spot.y
     stack.widgets.forEach((id, index) => {
       var height = heights[id] || 0
-      out.push({ id: id, stack: s, index: index, edge: stack.edge, x: left(stack, m), y: y, width: widthOf(stack, m), height: height })
-      y += height + m.gap
+      out.push({ id: id, stack: s, index: index, edge: stack.edge, x: stack.edge === "right" ? m.width - spot.x - width : spot.x, y: y, width: width, height: height })
+      if (height > 0) y += height + m.gap
     })
   })
   return out
-}
-
-function clamp(value, max) {
-  return Math.max(0, Math.min(value, Math.max(0, max)))
 }
 
 function snap(value, lines) {
@@ -128,7 +132,7 @@ function target(stacks, heights, m, id, x, y) {
     var column = others.filter(p => p.stack === s)
     if (!column.length || Math.abs(x + width / 2 - column[0].x - column[0].width / 2) >= column[0].width / 2) continue
     var last = column[column.length - 1]
-    var top = Math.min(stacks[s].y, column[0].y)
+    var top = placed.find(p => p.stack === s).y
     if (y + height < top || y > last.y + last.height + 40) continue
     // The leading edge decides: the bottom one against widgets below its old place, else the top one.
     var index = column.filter(p => p.y + p.height / 2 < (self && self.stack === s && p.index > self.index ? y + height : y)).length
@@ -162,8 +166,9 @@ function drop(stacks, heights, m, id, x, y) {
 // Drags the inner bottom corner of a placed widget by dx, dy: the width is its whole stack's, the height its own.
 function resize(stacks, rules, m, place, dx, dy) {
   var stack = stacks[place.stack]
+  var edgeGap = place.edge === "right" ? m.width - place.x - place.width : place.x
   var widths = [place.width, m.column].concat(stacks.map(s => widthOf(s, m)))
-  var width = Math.max(MIN_WIDTH, Math.min(snap(place.width + (place.edge === "right" ? -dx : dx), widths), m.width - stack.x))
+  var width = Math.max(MIN_WIDTH, Math.min(snap(place.width + (place.edge === "right" ? -dx : dx), widths), m.width - edgeGap))
   var height = Math.max(MIN_HEIGHT, Math.min(snap(place.height + dy, [place.height]), m.height - place.y))
   return {
     stacks: stacks.map(s => s === stack ? Object.assign({}, s, { width: width === m.column ? 0 : width }) : s),
@@ -182,4 +187,4 @@ function resetSize(stacks, rules, id) {
   }
 }
 
-if (typeof module !== "undefined") module.exports = { parse: parse, parseRules: parseRules, shows: shows, toggle: toggle, toggleHide: toggleHide, parseLayouts: parseLayouts, place: place, target: target, remove: remove, drop: drop, resize: resize, resetSize: resetSize }
+if (typeof module !== "undefined") module.exports = { parse: parse, fit: fit, parseRules: parseRules, shows: shows, toggle: toggle, toggleHide: toggleHide, parseLayouts: parseLayouts, place: place, target: target, remove: remove, drop: drop, resize: resize, resetSize: resetSize }

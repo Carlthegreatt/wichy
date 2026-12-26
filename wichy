@@ -18,7 +18,8 @@ assemble() {
 run=${XDG_RUNTIME_DIR:?}/wichy
 case ${1:-} in
 run)
-  mkdir -p "$WICHY_STORE"
+  # The host watches the layouts folder, which Omarchy only makes at the first layout change.
+  mkdir -p "$WICHY_STORE" "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
   assemble "$run" || exit 1
   # pdeathsig: a crashed shell must not leave this behind, or the next one would show every widget twice.
   exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color

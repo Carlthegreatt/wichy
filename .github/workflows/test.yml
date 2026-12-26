@@ -1,0 +1,20 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: archlinux:latest # what Omarchy is built on
+    steps:
+      - run: pacman -Syu --noconfirm --needed git jq nodejs qt6-declarative shellcheck
+      - uses: actions/checkout@v4
+      - run: shellcheck wichy
+      - run: node --test tests/*.test.js
+        env:
+          XDG_RUNTIME_DIR: /tmp
+      - run: for test in tests/tst_*.qml; do /usr/lib/qt6/bin/qmltestrunner -input "$test" || exit 1; done
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
