@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -10,9 +9,8 @@ import "TodoModel.js" as TodoModel
 Column {
   id: root
 
-  readonly property bool showCompleted: settings.showCompleted
-  property var doc: TodoModel.emptyDoc()
-  readonly property int completedCount: TodoModel.completedCount(doc)
+  readonly property bool showCompleted: store.options?.showCompleted === true
+  readonly property int completedCount: TodoModel.completedCount(store.doc)
 
   // The bar plugin's entry, or null when it is not on the bar.
   readonly property var barEntry: {
@@ -30,8 +28,7 @@ Column {
       Quickshell.execDetached(["omarchy", "bar", "set", "carl.todo", key, String(value), "--json"])
       return
     }
-    settings[key] = value
-    settingsFile.writeAdapter()
+    store.setOption(key, value)
   }
 
   spacing: Style.space(8)
@@ -41,27 +38,7 @@ Column {
     path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
   }
 
-  FileView {
-    id: settingsFile
-    path: decodeURIComponent(Qt.resolvedUrl("settings.json").toString().replace("file://", ""))
-    blockLoading: true
-    printErrors: false // absent until the first change
-
-    JsonAdapter {
-      id: settings
-      property bool showCompleted: false
-    }
-  }
-
-  FileView {
-    id: storeFile
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/carl.todo.json"
-    watchChanges: true
-    atomicWrites: true
-    printErrors: false
-    onLoaded: root.doc = TodoModel.parseDoc(text())
-    onFileChanged: reload()
-  }
+  TaskFile { id: store }
 
   Repeater {
     model: [{ key: "showCompleted", label: "Show completed" }]
@@ -99,9 +76,17 @@ Column {
     text: "Clear completed (" + root.completedCount + ")"
     enabled: root.completedCount > 0
     foreground: Commons.Color.popups.text
-    onClicked: {
-      root.doc = TodoModel.clearCompleted(root.doc)
-      storeFile.setText(TodoModel.serializeDoc(root.doc))
-    }
+    onClicked: store.change(TodoModel.clearCompleted)
+  }
+
+  Text {
+    visible: store.problem !== ""
+    width: parent.width
+    text: store.problem
+    textFormat: Text.PlainText
+    wrapMode: Text.Wrap
+    color: Commons.Color.urgent
+    font.family: Style.font.family
+    font.pixelSize: Style.font.bodySmall
   }
 }

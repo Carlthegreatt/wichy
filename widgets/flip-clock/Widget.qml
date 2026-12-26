@@ -1,36 +1,40 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 
-// A split-flap clock in the theme's colors. Its font and time format come from the
-// Flip Clock screensaver's preferences, when that plugin is installed.
+// A split-flap clock in the theme's colors.
 Item {
-  implicitHeight: Math.ceil(width / (clock.cards + (clock.cards - 1) * clock.gap) / 0.96) // FlipClock fills 96% of its height
+  id: root
 
-  SystemClock { id: now; precision: prefs.showSeconds ? SystemClock.Seconds : SystemClock.Minutes }
+  readonly property var prefs: file.values
+  readonly property int step: prefs.showSeconds ? 1000 : 60000 // ms
+  readonly property bool onScreen: QsWindow.window?.visible === true
+  property date time: new Date()
 
-  FileView {
-    path: Quickshell.env("HOME") + "/.config/omarchy/flip-clock.json"
-    watchChanges: true
-    printErrors: false
-    onFileChanged: reload()
-
-    JsonAdapter {
-      id: prefs
-      property bool use24Hour: false
-      property bool showSeconds: false
-      property bool showPeriod: true
-      property string font: "Adwaita Sans"
-    }
+  // Not SystemClock, which spins through the hour that daylight saving repeats.
+  // shortcut: after a suspend the old time stays for up to one step, resync on resume if that matters.
+  function tick() {
+    time = new Date()
+    timer.interval = step - time.getTime() % step
+    if (onScreen) timer.restart()
+    else timer.stop()
   }
+
+  implicitHeight: Math.ceil(width / (clock.cards + (clock.cards - 1) * clock.gap) / 0.96) // FlipClock fills 96% of its height
+  onStepChanged: tick()
+  onOnScreenChanged: tick()
+  Component.onCompleted: tick()
+
+  Timer { id: timer; onTriggered: root.tick() }
+
+  Prefs { id: file }
 
   FlipClock {
     id: clock
     anchors.fill: parent
-    time: now.date
-    settings: ({ use24Hour: prefs.use24Hour, showSeconds: prefs.showSeconds, showPeriod: prefs.showPeriod, font: prefs.font, screenPercent: 100 })
+    time: root.time
+    settings: ({ use24Hour: root.prefs.use24Hour, showSeconds: root.prefs.showSeconds, showPeriod: root.prefs.showPeriod, font: root.prefs.font, screenPercent: 100 })
     color: "transparent"
     digitScale: 0.76
     digitGap: 0.16

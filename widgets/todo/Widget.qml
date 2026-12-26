@@ -1,12 +1,10 @@
 import QtQuick
-import Quickshell
-import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "TodoModel.js" as TodoModel
 
-// The todo list. It shares its tasks with the carl.todo bar plugin, when that is installed.
+// The todo list.
 Column {
   id: root
 
@@ -14,14 +12,7 @@ Column {
   property bool adding: false
   readonly property bool wantsKeyboard: adding
 
-  property var doc: TodoModel.emptyDoc()
-  readonly property bool showCompleted: settings.showCompleted
-  readonly property var tasks: TodoModel.visibleTasks(doc, showCompleted)
-
-  function save(doc) {
-    root.doc = doc
-    storeFile.setText(TodoModel.serializeDoc(doc))
-  }
+  readonly property var tasks: TodoModel.visibleTasks(store.doc, store.options?.showCompleted === true)
 
   spacing: Style.space(8)
   onAddingChanged: {
@@ -29,28 +20,7 @@ Column {
     else addField.text = ""
   }
 
-  FileView {
-    path: Qt.resolvedUrl("settings.json").toString().replace("file://", "")
-    watchChanges: true
-    printErrors: false // absent until the first change
-    onFileChanged: reload()
-
-    JsonAdapter {
-      id: settings
-      property bool showCompleted: false
-    }
-  }
-
-  FileView {
-    id: storeFile
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/carl.todo.json"
-    watchChanges: true
-    atomicWrites: true
-    printErrors: false
-    onLoaded: root.doc = TodoModel.parseDoc(text())
-    onLoadFailed: root.doc = TodoModel.emptyDoc()
-    onFileChanged: reload()
-  }
+  TaskFile { id: store }
 
   Item {
     width: parent.width
@@ -59,7 +29,7 @@ Column {
     Text {
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
-      text: "TASKS · " + TodoModel.pendingCount(root.doc)
+      text: "TASKS · " + TodoModel.pendingCount(store.doc)
       textFormat: Text.PlainText
       color: Util.alpha(Commons.Color.popups.text, 0.7)
       font.family: Style.font.family
@@ -89,23 +59,30 @@ Column {
     font.capitalization: Font.AllUppercase
 
     // Stays open, so several tasks can be typed in a row.
-    onAccepted: {
-      var next = TodoModel.addTask(root.doc, text, Date.now())
-      if (next === null) return
-      root.save(next)
-      text = ""
-    }
+    onAccepted: if (store.change(doc => TodoModel.addTask(doc, text, Date.now()))) text = ""
     Keys.onEscapePressed: root.adding = false
   }
 
   ListView {
     id: list
     width: parent.width
-    height: root.fixedHeight > 0 && count > 0 ? Math.max(Style.space(30), root.fixedHeight - y) : Math.min(contentHeight, Style.space(400))
+    height: root.fixedHeight > 0 && count > 0 ? Math.max(Style.space(30), root.fixedHeight - y) : Math.min(contentHeight, Style.space(400) - y)
     clip: true
     spacing: Style.space(2)
     boundsBehavior: Flickable.StopAtBounds
-    model: root.tasks
+
+    // A new model starts at the top; checking off a task far down must not.
+    function show() {
+      var scrolled = contentY - originY
+      model = root.tasks
+      forceLayout()
+      contentY = originY + Math.max(0, Math.min(scrolled, contentHeight - height))
+    }
+    Component.onCompleted: show()
+    Connections {
+      target: root
+      function onTasksChanged() { list.show() }
+    }
 
     delegate: Rectangle {
       id: row
@@ -122,7 +99,8 @@ Column {
       Accessible.onPressAction: row.toggle()
 
       function toggle() {
-        root.save(TodoModel.toggleTask(root.doc, row.modelData.id, Date.now()))
+        var id = row.modelData.id, done = !row.modelData.done
+        store.change(doc => TodoModel.setDone(doc, id, done, Date.now()))
       }
 
       HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
@@ -156,9 +134,12 @@ Column {
   }
 
   Text {
-    visible: root.tasks.length === 0
-    text: "All clear."
-    color: Util.alpha(Commons.Color.popups.text, 0.7)
+    visible: root.tasks.length === 0 || store.problem !== ""
+    width: parent.width
+    text: store.problem || "All clear."
+    textFormat: Text.PlainText
+    wrapMode: Text.Wrap
+    color: store.problem ? Commons.Color.urgent : Util.alpha(Commons.Color.popups.text, 0.7)
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
   }

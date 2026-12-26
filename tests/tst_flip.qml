@@ -1,6 +1,7 @@
 // Run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tst_flip.qml
 import QtQuick
 import QtTest
+import "../widgets/flip-clock"
 
 TestCase {
   name: "FlipClock"
@@ -43,6 +44,17 @@ TestCase {
     compare(cards()[0].label, d.label)
     compare(cards()[1].value, d.minute)
     tryCompare(cards()[1], "shown", d.minute, 2000)
+  }
+
+  function test_rollover() {
+    prefs.showSeconds = true
+    clock.time = new Date(2026, 0, 1, 11, 59, 59)
+    clock.time = new Date(2026, 0, 1, 12, 0, 0)
+    compare([0, 1, 2].map(i => cards()[i].value), ["12", "00", "00"])
+    compare(cards()[0].label, "PM")
+    prefs.use24Hour = true
+    clock.time = new Date(2026, 0, 2, 0, 0, 0)
+    compare(cards()[0].value, "00")
   }
 
   function test_transparency_data() {
@@ -108,7 +120,7 @@ TestCase {
 
   // Two see-through layers on top of each other would be brighter than one.
   function test_see_through_cards() {
-    var card = Qt.createComponent("FlipCard.qml").createObject(clock, { width: 200, fontFamily: "Adwaita Sans", value: "01",
+    var card = Qt.createComponent("../widgets/flip-clock/FlipCard.qml").createObject(clock, { width: 200, fontFamily: "Adwaita Sans", value: "01",
       colors: { background: "#000000", card: "#80ffffff", digits: "#ff0000" } })
     tryCompare(card, "shown", "01", 2000)
     for (var angle of [0.5, 60, 120, 179.5, 180]) {

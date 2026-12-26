@@ -18,8 +18,10 @@ assemble() {
 run=${XDG_RUNTIME_DIR:?}/wichy
 case ${1:-} in
 run)
-  # The host watches the layouts folder, which Omarchy only makes at the first layout change.
-  mkdir -p "$WICHY_STORE" "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
+  # Files are watched for changes, which only works in a folder that exists: Omarchy makes this one at the first layout
+  # change, and the widgets' own hold their settings.
+  mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts" || exit 1
+  for folder in "$here"/widgets/*/; do mkdir -p "$WICHY_STORE/$(basename "$folder")" || exit 1; done
   assemble "$run" || exit 1
   # pdeathsig: a crashed shell must not leave this behind, or the next one would show every widget twice.
   exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color
