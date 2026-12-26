@@ -1,111 +1,144 @@
 # Wichy
 
-![Wichy: a flip clock, a todo list and other widgets on an Omarchy wallpaper](preview.png)
+Widgets for your [Omarchy](https://omarchy.org) wallpaper: a clock, a todo list,
+a Spotify player and more. They sit on the wallpaper behind your windows, and
+you arrange them with the mouse. They follow your theme.
 
-Widgets on your [Omarchy](https://omarchy.org) wallpaper. Drag them where you
-want them, stack them in columns, and describe a new one to have your default
-agent make it. Everything follows your theme.
+![A Spotify player, two clocks, pipes and a todo list on a wallpaper](preview.png)
 
-- **Place them freely.** Widgets snap to the edges and centers of the others,
-  however far apart, with a line that shows what they are lined up with.
-- **Stack them.** Drop one on another to make a column. Widgets in a column
-  share a width and move down as those above them grow.
-- **Resize them.** Drag the corner square: the width is the column's, the
-  height the widget's own. The undo arrow puts the size back.
-- **Choose where they show.** Turn workspaces 1–10 on or off, and hide the
-  widgets while a window is open: always, or only on floating, tiled or
-  scrolling workspaces.
-- **Make your own.** Type what you want in the editor and press Create. Your
-  default agent opens with the request and [the guide](AUTHORING.md). Nothing
-  is placed until you add it.
-- **Out of the way.** Widgets run in a process of their own, so a broken one
-  can't freeze your bar or lock screen, and they pause while hidden.
+## Quick start
 
-## Widgets
+1. Install it. A flip clock and a todo list appear on the right of your
+   wallpaper.
 
-| Widget     | What it does                                            | Needs       |
-| ---------- | ------------------------------------------------------- | ----------- |
-| Flip clock | A split-flap clock                                      |             |
-| Todo       | Add, check off and clear tasks                          |             |
-| Spotify    | What Spotify plays, with controls, in five looks        | the app, or the web app in a Chromium-family browser |
-| Cava       | Bars that move with the sound                           | `cava`      |
-| Pipes      | pipes.sh in your theme's colors                         | `pipes.sh`  |
-| TTY clock  | tty-clock (24-hour) in your theme's accent color        | `tty-clock` |
+   ```sh
+   omarchy plugin add https://github.com/Carlthegreatt/wichy --enable
+   ```
 
-You start with the flip clock and the todo list. A widget whose program is
-missing shows the command that installs it; `pipes.sh` and `tty-clock` come from
-the AUR.
+2. Go to an empty workspace and **right-click a widget**. The editor opens.
+3. Drag the widgets where you want them, and click a name such as **+ Spotify**
+   to add one.
+4. Press Esc. Everything is saved as you go.
 
-Nothing goes online, with one exception: the Spotify widget downloads the album
-cover from the address the native Spotify app gives for it.
-
-## Install
-
-```sh
-omarchy plugin add https://github.com/Carlthegreatt/wichy --enable
-```
-
-## Use
-
-**Right-click any widget** to open the editor. Or run this, which also works
-when no widget is showing:
+No widget to right-click? This opens the editor too:
 
 ```sh
 omarchy-shell io.github.carlthegreatt.wichy edit
 ```
 
-In the editor, drag to move, use the corner square to resize, the gear for a
-widget's settings, and × to take it off. Esc, Done or a click on an empty spot
-closes it.
+## The editor
 
-**A key**, in `~/.config/hypr/bindings.lua`:
+![The editor: frames around three widgets, and a panel to add widgets and choose where they show](editor.png)
+
+On each widget:
+
+|   | Do this           | What happens                                                     |
+| - | ----------------- | ---------------------------------------------------------------- |
+| 1 | Drag the widget   | Moves it. It snaps into line with the other widgets, and a line shows with which. |
+| 2 | Drag the corner   | Resizes it.                                                      |
+| 3 | Click the gear    | Opens the widget's settings, if it has any.                      |
+| 4 | Click the arrow   | Puts back the default size. Only there after you resized.        |
+| 5 | Click ×           | Takes the widget off the wallpaper. Its settings and data stay.  |
+
+In the panel, for all widgets together:
+
+|   | Row                            | What it does                                        |
+| - | ------------------------------ | --------------------------------------------------- |
+| 6 | **+ Name**                     | Adds that widget.                                   |
+| 7 | **Show on workspaces**         | Click a number to hide or show the widgets there.   |
+| 8 | **Hide when a window is open** | Hides the widgets on a workspace that has a window: always, or only when its layout is floating, tiled or scrolling. |
+| 9 | **Create**                     | Has your AI agent make a new widget ([more](#make-your-own-widget)). |
+
+**Make a column** by dropping one widget on another. Widgets in a column share
+one width, and the lower ones move when one above them grows. Drag a widget out
+to separate it.
+
+**Close the editor** with Esc, Done, or a click on an empty spot.
+
+## Widgets
+
+| Widget         | What you can do with it                                                      | Settings                                  | Needs |
+| -------------- | ---------------------------------------------------------------------------- | ----------------------------------------- | ----- |
+| **Flip clock** | See the time on split-flap cards                                             | 24-hour time, seconds, AM/PM              |       |
+| **Todo**       | Click + and type to add tasks, Enter after each. Click a task to check it off | Show completed, clear completed           |       |
+| **Spotify**    | Play, pause, skip and seek. Click the cover to show, hide or open Spotify    | Five looks: glass, classic, cover, vinyl, cassette | Spotify's app, or its web app in Chromium, Chrome, Brave or Edge |
+| **Cava**       | Watch bars move with the sound                                               |                                           | `omarchy pkg add cava` |
+| **Pipes**      | Watch pipes.sh draw                                                          |                                           | `omarchy pkg aur add pipes.sh` |
+| **TTY clock**  | See the time in blocks, 24-hour only                                         |                                           | `omarchy pkg aur add tty-clock` |
+
+If a widget's program is missing, the widget shows the command that installs it.
+
+## Open the editor with a key or from the menu
+
+A key, in `~/.config/hypr/bindings.lua`:
 
 ```lua
 o.bind("SUPER + ALT + W", "Edit widgets", "omarchy-shell io.github.carlthegreatt.wichy edit")
 ```
 
-**The Omarchy menu**, in `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
+A menu entry under Appearance, inside the braces of
+`~/.config/omarchy/extensions/omarchy-menu.jsonc`:
 
 ```jsonc
 "appearance.wichy": {"icon":"󰕮","label":"Widgets","action":"omarchy-shell io.github.carlthegreatt.wichy edit"},
 ```
 
-## Make a widget
+## Make your own widget
 
-A widget is a folder with a `Widget.qml` and a `widget.json` in
-`~/.config/omarchy/wichy/`. [AUTHORING.md](AUTHORING.md) has the rules and a
-small example. To change one that comes with Wichy, copy its folder there from
-`widgets/`; yours is used in its place, and updates leave it alone.
+**With your agent:** describe the widget in the editor, for example "days until
+my next holiday", and press Create. Omarchy's default agent opens and builds it.
+When it is done, open the editor again and click the new widget's name to add
+it.
 
-Widgets are code with the same access to your files as you. Read one before
-you add it, whether an agent or another person made it.
+**By hand:** a widget is a folder with two files in `~/.config/omarchy/wichy/`.
+[AUTHORING.md](AUTHORING.md) has a working example and the rules.
 
-The todo list can use a task file elsewhere: add
-`"file": "~/path/to/tasks.json"` to `~/.config/omarchy/wichy/todo/settings.json`.
+**From one of these:** copy its folder from
+`~/.config/omarchy/plugins/io.github.carlthegreatt.wichy/widgets/` to
+`~/.config/omarchy/wichy/` and change the copy. Yours is used instead, and
+updates leave it alone.
+
+A widget is code that can do anything you can on your computer. Read it before
+you add it, whoever made it.
+
+## If something looks wrong
+
+- **No widgets.** Try an empty workspace, then open the editor with the command
+  above and check rows 7 and 8. While the editor is open, every widget shows.
+- **"layout.json is broken".** Fix `~/.config/omarchy/wichy/layout.json`, or
+  delete it to start again with the clock and the todo list.
+- **"Can't read …" in the todo list.** The task file is damaged. Wichy leaves it
+  as it is, so you can repair it.
+
+## Good to know
+
+- Every monitor shows the same widgets in the same places. On a second monitor,
+  workspaces 11–20 count as 1–10.
+- Each widget can be placed once.
+- Widgets run apart from Omarchy's shell, so a broken one can't freeze your bar
+  or lock screen. They pause while hidden.
+- Nothing goes online, except that the Spotify widget downloads album covers
+  from the address the Spotify app gives.
 
 ## Files
 
-```
-~/.config/omarchy/wichy/
-├── layout.json          where widgets are, and when they show
-├── <id>/settings.json   a widget's settings
-└── <id>/Widget.qml      your own widgets
-~/.local/state/wichy/    your tasks, and the last song played
-```
+| Where                                   | What                                      |
+| --------------------------------------- | ----------------------------------------- |
+| `~/.config/omarchy/wichy/layout.json`   | Where the widgets are and when they show  |
+| `~/.config/omarchy/wichy/<widget>/`     | A widget's settings, and your own widgets |
+| `~/.local/state/wichy/`                 | Your tasks, and the last song played      |
 
-## Update and remove
+To keep tasks in another file, put `{ "file": "~/path/to/tasks.json" }` in
+`~/.config/omarchy/wichy/todo/settings.json`.
+
+## Update or remove
 
 ```sh
 omarchy plugin update io.github.carlthegreatt.wichy
 omarchy plugin remove io.github.carlthegreatt.wichy
 ```
 
-Removing it leaves your layout, widgets and tasks in the folders above.
-
-## Limits
-
-- Every monitor shows the same layout, and each widget can be placed once.
-- Widgets are lined up when you drop them, not tied together.
+Removing Wichy keeps your layout, widgets and tasks.
 
 ## Development
 
@@ -116,4 +149,4 @@ QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/tst_flip.q
 
 ## License
 
-MIT
+[MIT](LICENSE)
