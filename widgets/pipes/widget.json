@@ -1,1 +1,1 @@
-{ "name": "Pipes", "description": "pipes.sh in the theme's colors" }
+{ "name": "Pipes", "description": "pipes.sh in the theme's colors", "needs": { "pipes.sh": "omarchy pkg aur add pipes.sh" } }

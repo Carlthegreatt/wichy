@@ -27,13 +27,17 @@ agent make it. Everything follows your theme.
 | ---------- | ------------------------------------------------------- | ----------- |
 | Flip clock | A split-flap clock                                      |             |
 | Todo       | Add, check off and clear tasks                          |             |
-| Spotify    | What Spotify plays, with controls, in five looks        | Spotify     |
+| Spotify    | What Spotify plays, with controls, in five looks        | the app, or the web app in a Chromium-family browser |
 | Cava       | Bars that move with the sound                           | `cava`      |
 | Pipes      | pipes.sh in your theme's colors                         | `pipes.sh`  |
-| TTY clock  | tty-clock in your theme's accent color                  | `tty-clock` |
+| TTY clock  | tty-clock (24-hour) in your theme's accent color        | `tty-clock` |
 
 You start with the flip clock and the todo list. A widget whose program is
-missing shows the command that installs it.
+missing shows the command that installs it; `pipes.sh` and `tty-clock` come from
+the AUR.
+
+Nothing goes online, with one exception: the Spotify widget downloads the album
+cover from the address the native Spotify app gives for it.
 
 ## Install
 
@@ -75,6 +79,9 @@ small example. To change one that comes with Wichy, copy its folder there from
 
 Widgets are code with the same access to your files as you. Read one before
 you add it, whether an agent or another person made it.
+
+The todo list can use a task file elsewhere: add
+`"file": "~/path/to/tasks.json"` to `~/.config/omarchy/wichy/todo/settings.json`.
 
 ## Files
 

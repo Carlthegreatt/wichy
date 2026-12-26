@@ -48,8 +48,10 @@ Item {
     running: (root.QsWindow.window?.visible ?? false) && !restartPause.running
     onExited: restartPause.start()
     stdinEnabled: true // an open stdin that stays silent, so script does not see the end of input
-    environment: ({ TERM: "ansi.sys" }) // the smallest set of escape codes that has colors
-    command: ["script", "-qefc", "stty rows " + Screen.ROWS + " cols " + Screen.COLUMNS + "; exec tty-clock -nD", "/dev/null"]
+    // SHELL: script runs the line with the user's own shell otherwise.
+    environment: ({ TERM: "ansi.sys", SHELL: "/bin/sh" }) // the smallest set of escape codes that has colors
+    // pdeathsig: tty-clock would outlive a crashed host.
+    command: ["setpriv", "--pdeathsig", "KILL", "script", "-qefc", "stty rows " + Screen.ROWS + " cols " + Screen.COLUMNS + "; exec tty-clock -nD", "/dev/null"]
     stdout: SplitParser {
       splitMarker: "\x1b["
       onRead: data => { if (Screen.feed(root.grid, data)) root.runs = Screen.runs(root.grid) }

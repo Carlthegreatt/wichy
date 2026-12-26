@@ -20,5 +20,5 @@ Item {
     fill: seek.fill
   }
 
-  TimeText { id: total; anchors.right: parent.right; text: seek.media.formatTime(seek.media.length); ink: seek.ink }
+  TimeText { id: total; anchors.right: parent.right; text: seek.media.lengthText; ink: seek.ink }
 }

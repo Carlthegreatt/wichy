@@ -1,1 +1,1 @@
-{ "name": "TTY clock", "description": "tty-clock in the theme's accent color" }
+{ "name": "TTY clock", "description": "tty-clock in the theme's accent color", "needs": { "tty-clock": "omarchy pkg aur add tty-clock" } }

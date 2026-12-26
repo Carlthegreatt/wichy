@@ -66,7 +66,7 @@ ClippingRectangle {
 
     TimeText {
       anchors { right: parent.right; verticalCenter: controls.verticalCenter }
-      text: card.media.formatTime(card.media.length)
+      text: card.media.lengthText
       ink: card.ink
     }
   }

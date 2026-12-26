@@ -1,5 +1,5 @@
-// Run: node --test screen.test.js   (needs tty-clock, takes a minute)
-const { test, describe } = require("node:test"), assert = require("node:assert"), { spawn } = require("node:child_process")
+// Run: node --test tests/tty-clock.test.js   (needs tty-clock, takes a minute)
+const { test, describe } = require("node:test"), assert = require("node:assert"), { spawn, spawnSync } = require("node:child_process")
 const S = require("../widgets/tty-clock/Screen.js")
 
 const glyphs = ["###,# #,# #,# #,###", " ##, ##, ##, ##, ##", "###,  #,###,#  ,###", "###,  #,###,  #,###", "# #,# #,###,  #,  #",
@@ -11,7 +11,7 @@ function read(screen) {
 }
 
 // Every zone turns a different minute, so one real minute covers many digit changes.
-describe("minute change", { concurrency: true }, () => { for (let i = 0; i < 12; i++) test("zone " + i, async () => {
+describe("minute change", { concurrency: true, skip: spawnSync("which", ["tty-clock"]).status !== 0 }, () => { for (let i = 0; i < 12; i++) test("zone " + i, async () => {
   const offset = i * 119 + 7
   const zone = `XXX-${Math.floor(offset / 60)}:${String(offset % 60).padStart(2, "0")}`
   const clock = spawn("script", ["-qefc", `stty rows ${S.ROWS} cols ${S.COLUMNS}; exec tty-clock -nD`, "/dev/null"], { env: { ...process.env, TERM: "ansi.sys", TZ: zone } })

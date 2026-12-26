@@ -1,1 +1,1 @@
-{ "name": "Cava", "description": "Bars that move with the sound, in the theme's colors" }
+{ "name": "Cava", "description": "Bars that move with the sound, in the theme's colors", "needs": { "cava": "omarchy pkg add cava" } }

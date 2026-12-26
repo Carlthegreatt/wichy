@@ -3,7 +3,7 @@ import Quickshell.Widgets
 import qs.Commons
 
 // A large cover in the middle, over its own blur.
-// Chromium only hands out a 150 pixel cover, so it is not drawn much larger than that.
+// A browser only hands out a 150 pixel cover, so it is not drawn much larger than that.
 ClippingRectangle {
   id: card
 

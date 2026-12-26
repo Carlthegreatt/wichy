@@ -25,12 +25,17 @@ Item {
   // ANSI colours 0-7. Black would be invisible here, so it is the muted colour.
   readonly property var colorNames: ["muted", "red", "green", "yellow", "blue", "magenta", "cyan", "foreground"]
 
+  // Older themes name their colors color0 to color7 instead, with color8 for muted.
+  readonly property var palette: colorNames.map((name, index) => ansiColor(index))
+  onPaletteChanged: screenCanvas.requestPaint()
+
   // Which edges of its cell each pipe piece reaches. Drawn as lines, since font glyphs leave gaps between cells.
   // shortcut: only pipes.sh's default pipe type (-t 0), add the other characters to use another type.
   readonly property var pieces: ({ "┃": "ud", "━": "lr", "┏": "dr", "┓": "dl", "┛": "ul", "┗": "ur" })
 
   function ansiColor(index) {
-    var match = new RegExp("^" + root.colorNames[index] + "\\s*=\\s*\"(#[0-9a-fA-F]{6})\"", "m").exec(themeColors.text)
+    var find = key => new RegExp("^\\s*" + key + "\\s*=\\s*[\"']?(#[0-9a-fA-F]{6})", "m").exec(themeColors.text)
+    var match = find(root.colorNames[index]) || find("color" + (index || 8))
     return match ? match[1] : String(Commons.Color.foreground)
   }
 
@@ -69,7 +74,8 @@ Item {
       }
       var glyph = /^3([0-7])m([^\x1b])/.exec(sequence)
       if (glyph) {
-        cells[row + "," + column] = { x: column, y: row, color: root.ansiColor(Number(glyph[1])), text: glyph[2] }
+        // The color is looked up when painting, so a theme switch recolors what is drawn.
+        cells[row + "," + column] = { x: column, y: row, color: Number(glyph[1]), text: glyph[2] }
         requestPaint()
       }
       if (sequence.indexOf("\x1bc") !== -1) { // pipes.sh resets the terminal when it is full
@@ -86,7 +92,7 @@ Item {
         var x = cell.x * root.cellWidth
         var y = cell.y * root.cellHeight
         var edges = root.pieces[cell.text] || ""
-        ctx.fillStyle = cell.color
+        ctx.fillStyle = root.palette[cell.color]
         if (edges.includes("l")) ctx.fillRect(x, y + 7, 5, 2)
         if (edges.includes("r")) ctx.fillRect(x + 3, y + 7, 5, 2)
         if (edges.includes("u")) ctx.fillRect(x + 3, y, 2, 9)
@@ -111,7 +117,9 @@ Item {
     onCommandChanged: running = false
     // An open stdin that stays silent: pipes.sh quits on any key or end of input.
     stdinEnabled: true
-    environment: ({ TERM: "xterm-256color" })
+    // LC_ALL: without UTF-8, bash cuts pipes.sh's line characters into single bytes.
+    // SHELL: script runs the line with the user's own shell otherwise.
+    environment: ({ TERM: "xterm-256color", LC_ALL: "C.UTF-8", SHELL: "/bin/sh" })
     // pdeathsig: a paused pipes.sh would outlive a crashed host.
     command: ["setpriv", "--pdeathsig", "KILL", "script", "-qefc", "stty rows " + root.rows + " cols " + root.columns + "; exec pipes.sh -f 20 -R", "/dev/null"]
     stdout: SplitParser {

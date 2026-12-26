@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
@@ -12,7 +13,7 @@ Flow {
 
   FileView {
     id: settingsFile
-    path: decodeURIComponent(Qt.resolvedUrl("settings.json").toString().replace("file://", ""))
+    path: Quickshell.env("WICHY_STORE") + "/spotify/settings.json"
     blockLoading: true
     printErrors: false // absent until the first change
 

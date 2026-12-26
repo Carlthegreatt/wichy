@@ -11,10 +11,10 @@ Item {
   required property color fill
 
   implicitHeight: Style.space(12) // taller than what is drawn, to be easy to click
-  enabled: (media.player?.canSeek ?? false) && media.length > 0
+  enabled: (media.track?.canSeek ?? false) && media.length > 0
 
   Accessible.role: Accessible.ProgressBar
-  Accessible.name: "Position " + media.formatTime(media.position) + " of " + media.formatTime(media.length)
+  Accessible.name: "Position " + media.formatTime(media.position) + " of " + media.lengthText
 
   HoverHandler { cursorShape: Qt.PointingHandCursor }
   TapHandler { onTapped: point => bar.media.player.position = point.position.x / bar.width * bar.media.length }
