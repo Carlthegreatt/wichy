@@ -15,6 +15,30 @@ assemble() {
   mkdir -p "$1" && cp "$here"/host/* "$1" && ln -sfn "$shell/Commons" "$1/Commons" && ln -sfn "$shell/Ui" "$1/Ui"
 }
 
+# A menu file is valid when it is an object once Omarchy has dropped comment lines and trailing commas.
+valid_menu() {
+  sed '/^[[:space:]]*\/\//d' | sed -Ez 's/,([[:space:]]*[]}])/\1/g' | jq -e 'type == "object"' >/dev/null 2>&1
+}
+
+# Adds Widgets to the user's Omarchy menu, as a plugin has no menu of its own. The entry hides while Wichy is off or removed.
+add_to_menu() {
+  local menu=$HOME/.config/omarchy/extensions/omarchy-menu.jsonc text='{
+}' entry
+  entry=$(cat <<'END'
+  "appearance.wichy": {"icon":"󰕮","label":"Widgets","when":"jq -e 'any(.plugins[]?; .id == \"io.github.carlthegreatt.wichy\")' ~/.config/omarchy/shell.json","action":"omarchy-shell io.github.carlthegreatt.wichy edit"},
+END
+  )
+  if [[ -e $menu ]]; then
+    grep -q 'io\.github\.carlthegreatt\.wichy' "$menu" && return
+    text=$(<"$menu") && valid_menu <<<"$text" || return
+  fi
+  text=$(ENTRY=$entry awk '!done && /^[[:space:]]*\{/ { sub(/\{/, ""); print "{"; print ENVIRON["ENTRY"]; done = 1; if (!NF) next } 1' <<<"$text")
+  valid_menu <<<"$text" || return
+  mkdir -p "${menu%/*}" || return
+  if [[ -e $menu ]]; then cp "$menu" "$menu.bak.$(date +%s)" || return; fi
+  printf '%s\n' "$text" >"$menu" # not moved into place, since it may be a link into the user's dotfiles
+}
+
 run=${XDG_RUNTIME_DIR:?}/wichy
 case ${1:-} in
 run)
@@ -23,29 +47,11 @@ run)
   mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts" || exit 1
   for folder in "$here"/widgets/*/; do mkdir -p "$WICHY_STORE/$(basename "$folder")" || exit 1; done
   assemble "$run" || exit 1
-  # An app entry, since a plugin can't add to the Omarchy menu itself. Made once, so one that the user removes stays gone.
-  # Service.qml takes both files away with the plugin.
-  apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications state=${XDG_STATE_HOME:-$HOME/.local/state}/wichy
-  if [[ ! -e $state/app-entry-made ]]; then
-    mkdir -p "$apps" "$state" && cat >"$apps/io.github.carlthegreatt.wichy.desktop" <<END && touch "$state/app-entry-made"
-[Desktop Entry]
-Type=Application
-Name=Widgets
-GenericName=Wichy
-Comment=Add, move and set up the widgets on your wallpaper
-Keywords=widget;wallpaper;desktop;
-Icon=$here/icon.svg
-Exec="$here/wichy" open
-END
-  fi
+  # Once, so an entry that the user removes stays gone.
+  state=${XDG_STATE_HOME:-$HOME/.local/state}/wichy
+  [[ -e $state/menu-entry-made ]] || { add_to_menu && mkdir -p "$state" && touch "$state/menu-entry-made"; }
   # pdeathsig: a crashed shell must not leave this behind, or the next one would show every widget twice.
   exec setpriv --pdeathsig TERM quickshell -p "$run" --no-color
-  ;;
-open)
-  # From the app entry. The editor is no window, so Omarchy would show "Launching" over it from 2 to 15 seconds after the click.
-  "$here/wichy" edit
-  sleep 2.2
-  omarchy-shell shell hide omarchy.osd
   ;;
 edit | reload)
   exec quickshell ipc -p "$run" call wichy "$1"

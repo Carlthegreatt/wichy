@@ -121,7 +121,7 @@ you add it, whoever made it.
 | `~/.config/omarchy/wichy/layout.json`   | Where the widgets are and when they show  |
 | `~/.config/omarchy/wichy/<widget>/`     | A widget's settings, and your own widgets |
 | `~/.local/state/wichy/`                 | Your tasks, and the last song played      |
-| `~/.local/share/applications/io.github.carlthegreatt.wichy.desktop` | The Widgets entry in the menu |
+| `~/.config/omarchy/extensions/omarchy-menu.jsonc` | Your Omarchy menu, where Wichy adds one line for **Widgets** the first time it starts. It backs the file up first |
 
 To keep tasks in another file, put `{ "file": "~/path/to/tasks.json" }` in
 `~/.config/omarchy/wichy/todo/settings.json`.
@@ -133,8 +133,7 @@ omarchy plugin update io.github.carlthegreatt.wichy
 omarchy plugin remove io.github.carlthegreatt.wichy
 ```
 
-Removing Wichy takes its menu entry away and keeps your layout, widgets and
-tasks.
+Removing Wichy hides its menu entry and keeps your layout, widgets and tasks.
 
 ## Development
 
