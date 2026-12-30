@@ -10,7 +10,7 @@ jobs:
     steps:
       - run: pacman -Syu --noconfirm --needed git jq nodejs qt6-declarative shellcheck ttf-liberation
       - uses: actions/checkout@v4
-      - run: shellcheck wichy
+      - run: shellcheck wichy widgets/*/*.sh
       - run: node --test tests/*.test.js
         env:
           XDG_RUNTIME_DIR: /tmp

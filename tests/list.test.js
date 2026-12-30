@@ -20,7 +20,7 @@ function list(widgets) {
 
 test("bundled widgets are there, and the user's own replaces one with the same id", () => {
   const { store, found } = list({ todo: '{"name":"Mine","card":false}' })
-  assert.deepEqual(Object.keys(found).sort(), ["cava", "flip-clock", "pipes", "spotify", "todo", "tty-clock"])
+  assert.deepEqual(Object.keys(found).sort(), ["batteries", "cava", "flip-clock", "pictures", "pipes", "pomodoro", "spotify", "todo", "tty-clock", "year-dots"])
   assert.deepEqual([found.todo.name, found.todo.card, found.todo.folder], ["Mine", false, path.join(store, "todo")])
   assert.match(found["flip-clock"].folder, /widgets\/flip-clock$/)
 })

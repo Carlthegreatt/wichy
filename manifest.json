@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "Carlthegreatt",
   "license": "MIT",
-  "description": "Widgets on your wallpaper: drag, stack, line up and resize them, choose where they show, or have your default agent make a new one. Comes with a todo list, flip clock, Spotify player, pipes, Cava and tty-clock.",
+  "description": "Widgets on your wallpaper: drag, stack, line up and resize them, choose where they show, or have your default agent make a new one. Comes with a todo list, flip clock, Spotify player, pomodoro timer, batteries, pictures, year dots, pipes, Cava and tty-clock.",
   "kinds": ["service"],
   "entryPoints": { "service": "Service.qml" },
   "homepage": "https://github.com/Carlthegreatt/wichy"

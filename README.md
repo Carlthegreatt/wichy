@@ -63,6 +63,10 @@ to separate it.
 | **Flip clock** | See the time on split-flap cards                                             | 24-hour time, seconds, AM/PM              |       |
 | **Todo**       | Click + and type to add tasks, Enter after each. Click a task to check it off | Show completed, clear completed           |       |
 | **Spotify**    | Play, pause, skip and seek. Click the cover to show, hide or open Spotify    | Five looks: glass, classic, cover, vinyl, cassette | Spotify's app, or its web app in Chromium, Chrome, Brave or Edge |
+| **Pomodoro**   | Switch between a clock and a focus timer. Point at it for the buttons, and full screen | Minutes, rounds, start the next by itself, sounds |       |
+| **Batteries**  | See the charge of the laptop and your paired devices                         | Show percentage, which devices show       |       |
+| **Pictures**   | See your own pictures, a new one every ten minutes or with a click           | Choose pictures                           |       |
+| **Year dots**  | See a dot for each day of the year, with today lit up                        |                                           |       |
 | **Cava**       | Watch bars move with the sound                                               |                                           | `omarchy pkg add cava` |
 | **Pipes**      | Watch pipes.sh draw                                                          |                                           | `omarchy pkg aur add pipes.sh` |
 | **TTY clock**  | See the time in blocks, 24-hour only                                         |                                           | `omarchy pkg aur add tty-clock` |
@@ -120,7 +124,7 @@ you add it, whoever made it.
 | --------------------------------------- | ----------------------------------------- |
 | `~/.config/omarchy/wichy/layout.json`   | Where the widgets are and when they show  |
 | `~/.config/omarchy/wichy/<widget>/`     | A widget's settings, and your own widgets |
-| `~/.local/state/wichy/`                 | Your tasks, and the last song played      |
+| `~/.local/state/wichy/`                 | Your tasks, the pomodoro timer, and the last song played |
 | `~/.config/omarchy/extensions/omarchy-menu.jsonc` | Your Omarchy menu, where Wichy adds one line for **Widgets** the first time it starts. It backs the file up first |
 
 To keep tasks in another file, put `{ "file": "~/path/to/tasks.json" }` in
