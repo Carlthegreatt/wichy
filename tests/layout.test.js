@@ -72,7 +72,7 @@ test("reads layouts, with Hyprland's own names as tiled", () => {
 test("a layout saved before these rules shows everywhere", () => assert.equal(L.shows(L.parseRules('{"stacks":[]}'), 5, 9), true))
 
 const rules = { hiddenOn: [], hideIn: [], fixedHeights: {} }
-const pull = (id, dx, dy, from = stacks()) => L.resize(from, rules, m, L.place(from, heights, m).find(p => p.id === id), dx, dy)
+const pull = (id, dx, dy, from = stacks()) => L.resize(from, heights, rules, m, L.place(from, heights, m).find(p => p.id === id), dx, dy)
 test("a corner drag widens the whole stack away from its edge", () => {
   const { stacks: wide, rules: same } = pull("pipes", -105, 5)
   assert.equal(wide[0].width, 384)
@@ -113,6 +113,22 @@ test("lines up with a widget on the other side of the screen", () => {
   // Below the column, a different width: right edges.
   const narrow = stacks().concat({ edge: "left", x: 400, y: 600, width: 200, widgets: ["note"] })
   assert.deepEqual([L.target(narrow, heights, m, "note", 1320, 640).x, L.target(narrow, heights, m, "note", 1320, 640).guideX], [1314, 1514])
+})
+test("snaps one gap beside a widget, on either side", () => {
+  const middle = [{ edge: "left", x: 600, y: 100, width: 0, widgets: ["pipes"] }] // x 600 to 875, y 100 to 283
+  const at = (x, y) => { const to = L.target(middle, heights, m, "note", x, y); return [to.x, to.guideX, to.y] }
+  assert.deepEqual(at(893, 104), [886, 886, 100]) // right of it, tops level
+  assert.deepEqual(at(306, 104), [314, 589, 100]) // left of it
+  assert.deepEqual(at(893, 600), [896, null, 600]) // not beside it
+  const row = L.drop(middle, heights, m, "note", 893, 104)
+  assert.deepEqual(L.place(row, heights, m).map(p => [p.id, p.x, p.y]), [["pipes", 600, 100], ["note", 886, 100]])
+})
+test("a corner drag snaps to the widget beside it", () => {
+  const row = [{ edge: "left", x: 22, y: 100, width: 0, widgets: ["note"] }, { edge: "left", x: 408, y: 100, width: 0, widgets: ["pipes"] }]
+  const { stacks: wide, rules: tall } = pull("note", 95, 90, row)
+  assert.deepEqual([wide[0].width, tall.fixedHeights], [375, { note: 183 }]) // up to one gap away, and as low as it
+  const mirrored = [{ ...row[0], edge: "right" }, { edge: "right", x: 408, y: 100, width: 0, widgets: ["pipes"] }]
+  assert.equal(pull("note", -95, 0, mirrored).stacks[0].width, 375)
 })
 test("the nearest line wins, and one off the screen is ignored", () => {
   const two = [{ edge: "left", x: 22, y: 100, width: 0, widgets: ["todo"] }, { edge: "left", x: 322, y: 110, width: 0, widgets: ["clock"] }]

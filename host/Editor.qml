@@ -195,7 +195,7 @@ PanelWindow {
             // The widgets resize along; the file is written on release.
             onMovedChanged: {
               if (!active || !start || editor.host.unreadable) return
-              var next = Layout.resize(start.stacks, start.rules, editor.metrics, start.place, moved.x, moved.y)
+              var next = Layout.resize(start.stacks, editor.host.heights, start.rules, editor.metrics, start.place, moved.x, moved.y)
               editor.host.stacks = next.stacks
               editor.host.rules = next.rules
             }

@@ -35,8 +35,8 @@ On each widget:
 
 |   | Do this           | What happens                                                     |
 | - | ----------------- | ---------------------------------------------------------------- |
-| 1 | Drag the widget   | Moves it. It snaps into line with the other widgets, and a line shows with which. |
-| 2 | Drag the corner   | Resizes it.                                                      |
+| 1 | Drag the widget   | Moves it. It snaps into line with the other widgets or right beside one, and a line shows where. |
+| 2 | Drag the corner   | Resizes it. It snaps to the size of the widgets beside it.       |
 | 3 | Click the gear    | Opens the widget's settings, if it has any.                      |
 | 4 | Click the arrow   | Puts back the default size. Only there after you resized.        |
 | 5 | Click ×           | Takes the widget off the wallpaper. Its settings and data stay.  |

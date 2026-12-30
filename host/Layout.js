@@ -101,16 +101,17 @@ function place(stacks, heights, m) {
 }
 
 function snap(value, lines) {
-  for (var line of lines) if (Math.abs(value - line) <= SNAP) return line
-  return Math.round(value / GRID) * GRID
+  var near = lines.reduce((best, line) => Math.abs(value - line) < Math.abs(value - best) ? line : best)
+  return Math.abs(value - near) <= SNAP ? near : Math.round(value / GRID) * GRID
 }
 
-// Lines a widget up on one axis with the nearest start, end or center of any span ({ from, size }).
+// Lines a widget up on one axis with the nearest start, end or center of any span ({ from, size }),
+// or with only some of those when the span has parts (0: start, 1: end, 0.5: center).
 // guide: where that line is, null when nothing is near.
 function align(value, size, spans, max) {
   var best = { distance: SNAP + 1, value: Math.round(value / GRID) * GRID, guide: null }
   for (var span of spans) {
-    for (var part of [0, 1, 0.5]) {
+    for (var part of span.parts || [0, 1, 0.5]) {
       var guide = span.from + span.size * part
       var distance = Math.abs(guide - size * part - value)
       if (distance < best.distance) best = { distance: distance, value: Math.round(guide - size * part), guide: guide }
@@ -120,8 +121,14 @@ function align(value, size, spans, max) {
   return { value: kept, guide: kept === best.value ? best.guide : null }
 }
 
+// The placed widgets that something at y, this tall, is side by side with.
+function beside(placed, y, height) {
+  return placed.filter(p => p.y < y + height && p.y + p.height > y)
+}
+
 // Where a widget held at x, y would land: { stack, index, x, y, width } in a stack,
-// or { x, y, guideX, guideY } on its own, lined up with the widgets anywhere on the screen and with its margins.
+// or { x, y, guideX, guideY } on its own, lined up with the widgets anywhere on the screen and with its margins,
+// or one gap to the left or right of a widget it is beside.
 function target(stacks, heights, m, id, x, y) {
   var placed = place(stacks, heights, m)
   var height = heights[id] || 0
@@ -138,7 +145,8 @@ function target(stacks, heights, m, id, x, y) {
     var index = column.filter(p => p.y + p.height / 2 < (self && self.stack === s && p.index > self.index ? y + height : y)).length
     return { stack: s, index: index, width: column[0].width, x: column[0].x, y: index < column.length ? column[index].y - m.gap / 2 : last.y + last.height + m.gap / 2 }
   }
-  var across = align(x, width, [{ from: m.margin, size: m.width - 2 * m.margin }].concat(others.map(p => ({ from: p.x, size: p.width }))), m.width)
+  var sides = [].concat(...beside(others, y, height).map(p => [{ from: p.x + p.width + m.gap, size: 0, parts: [0] }, { from: p.x - m.gap, size: 0, parts: [1] }])) // QML has no flatMap
+  var across = align(x, width, [{ from: m.margin, size: m.width - 2 * m.margin }].concat(others.map(p => ({ from: p.x, size: p.width })), sides), m.width)
   var down = align(y, height, [{ from: m.margin, size: m.height - 2 * m.margin }].concat(others.map(p => ({ from: p.y, size: p.height }))), m.height)
   return { x: across.value, y: down.value, guideX: across.guide, guideY: down.guide }
 }
@@ -164,15 +172,19 @@ function drop(stacks, heights, m, id, x, y) {
 }
 
 // Drags the inner bottom corner of a placed widget by dx, dy: the width is its whole stack's, the height its own.
-function resize(stacks, rules, m, place, dx, dy) {
-  var stack = stacks[place.stack]
-  var edgeGap = place.edge === "right" ? m.width - place.x - place.width : place.x
-  var widths = [place.width, m.column].concat(stacks.map(s => widthOf(s, m)))
-  var width = Math.max(MIN_WIDTH, Math.min(snap(place.width + (place.edge === "right" ? -dx : dx), widths), m.width - edgeGap))
-  var height = Math.max(MIN_HEIGHT, Math.min(snap(place.height + dy, [place.height]), m.height - place.y))
+// They snap to the other stacks: the width to theirs or to one gap away, the height to where their widgets end.
+function resize(stacks, heights, rules, m, from, dx, dy) {
+  var stack = stacks[from.stack]
+  var others = place(stacks, heights, m).filter(p => p.stack !== from.stack)
+  var right = from.edge === "right"
+  var edgeGap = right ? m.width - from.x - from.width : from.x
+  var reach = beside(others, from.y, from.height).map(p => right ? from.x + from.width - p.x - p.width - m.gap : p.x - m.gap - from.x)
+  var widths = [from.width, m.column].concat(stacks.map(s => widthOf(s, m)), reach)
+  var width = Math.max(MIN_WIDTH, Math.min(snap(from.width + (right ? -dx : dx), widths), m.width - edgeGap))
+  var height = Math.max(MIN_HEIGHT, Math.min(snap(from.height + dy, [from.height].concat(others.map(p => p.y + p.height - from.y))), m.height - from.y))
   return {
     stacks: stacks.map(s => s === stack ? Object.assign({}, s, { width: width === m.column ? 0 : width }) : s),
-    rules: height === place.height ? rules : fixHeight(rules, place.id, height)
+    rules: height === from.height ? rules : fixHeight(rules, from.id, height)
   }
 }
 
